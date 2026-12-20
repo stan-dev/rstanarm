@@ -311,3 +311,26 @@ test_that(".weighted works", {
   expect_equal(f(8, 0.25), 2)
   expect_error(f(2), "missing, with no default")
 })
+
+
+# loo_R2 ------------------------------------------------------------------
+test_that("loo_R2 uses the weighted variance of the LOO errors", {
+  SW(fit <- stan_glm(mpg ~ wt, data = mtcars, chains = CHAINS, iter = 200,
+                     seed = SEED, refresh = REFRESH))
+  SW(r2 <- loo_R2(fit))
+
+  y <- get_y(fit)
+  log_ratios <- -log_lik(fit)
+  SW(psis_object <- loo::psis(log_ratios, r_eff = NA))
+  err <- loo::E_loo(posterior_epred(fit), psis_object,
+                    log_ratios = log_ratios)$value - y
+
+  # the Dirichlet weights that loo_R2 draws
+  set.seed(fit$stanfit@stan_args[[1]]$seed)
+  draws <- matrix(rexp(length(log_ratios)), nrow = nrow(log_ratios))
+  wts <- draws / rowSums(draws)
+  wvar <- function(x) apply(wts, 1, function(w) sum(w * (x - sum(w * x))^2))
+
+  expected <- pmin(pmax(1 - wvar(err) / wvar(y), -1), 1)
+  expect_equal(r2, expected)
+})
