@@ -131,7 +131,7 @@ loo_R2.stanreg <- function(object, ...) {
             rowSums(sweep(wts, 2, y, FUN = "*"))^2) * (N/(N-1))
   
   var_err_loo <- (rowSums(sweep(wts, 2, err_loo^2, FUN = "*")) -
-                  rowSums(sweep(wts, 2, err_loo, FUN = "*")^2)) * (N/(N-1))
+                  rowSums(sweep(wts, 2, err_loo, FUN = "*"))^2) * (N/(N-1))
   
   loo_r_squared <- 1 - var_err_loo / var_y
   loo_r_squared[loo_r_squared < -1] <- -1
