@@ -165,8 +165,9 @@ test_that("pw_gauss returns expected results", {
   for (i in 1:length(links)) {
     eta <- rnorm(N)
     linkinv <- gaussian(link = links[i])$linkinv
-    expect_true(all.equal(dnorm(0, mean = linkinv(eta), log = TRUE),
-                          pw_gauss(rep(0,N), eta, 1, i)), info = links[i])
+    sigma <- 2.5 # sigma = 1 can't detect errors in the normalizing constant
+    expect_true(all.equal(dnorm(0, mean = linkinv(eta), sd = sigma, log = TRUE),
+                          pw_gauss(rep(0,N), eta, sigma, i)), info = links[i])
   }
 })
 

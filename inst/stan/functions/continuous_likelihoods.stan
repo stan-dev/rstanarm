@@ -21,7 +21,7 @@
   * @return A vector
   */
   vector pw_gauss(vector y, vector eta, real sigma, int link) {
-    return -0.5 * log(6.283185307179586232 * sigma) - 
+    return -0.5 * log(6.283185307179586232 * square(sigma)) - 
             0.5 * square((y - linkinv_gauss(eta, link)) / sigma);
   }
 
