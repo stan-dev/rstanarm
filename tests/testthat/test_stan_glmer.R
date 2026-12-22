@@ -96,6 +96,15 @@ test_that("stan_lmer returns expected result for Penicillin example", {
   expect_equal(ranef(fit), ranef(ans), tolerance = RANEF_tol, ignore_attr = TRUE)
   expect_identical(ngrps(fit), ngrps(ans))
 })
+test_that("stan_lmer returns expected result with weights", {
+  dat <- sleepstudy
+  dat$w <- rep(c(0.2, 1.8), length.out = nrow(dat)) # mean 1, so sigma is comparable to lmer's
+  SW(fit <- stan_lmer(Reaction / 10 ~ Days + (1 | Subject), data = dat, weights = w,
+                      chains = CHAINS, iter = ITER, seed = SEED, refresh = 0))
+  ans <- lmer(Reaction / 10 ~ Days + (1 | Subject), data = dat, weights = w)
+  expect_equal(fixef(fit), fixef(ans), tolerance = FIXEF_tol)
+  expect_equal(sigma(fit), sigma(ans), tolerance = 0.1)
+})
 test_that("stan_lmer ok if global intercept forced to 0", {
   SW(fit <- stan_lmer(mpg ~ 0 + (1|cyl), data = mtcars, iter = 10, 
                       seed = SEED, refresh = 0))

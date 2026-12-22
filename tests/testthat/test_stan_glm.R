@@ -346,6 +346,19 @@ test_that("model with product_normal prior doesn't error", {
   expect_output(print(prior_summary(fit)), "~ product_normal(df = ", fixed = TRUE)
 })
 
+test_that("weights are used correctly in gaussian models", {
+  dat <- mtcars
+  dat$w <- rep(c(0.2, 3), length.out = nrow(dat))
+  SW(fit <- stan_glm(mpg ~ wt, data = dat, weights = w, 
+                     prior = NULL, prior_intercept = NULL, prior_aux = NULL,
+                     chains = 2, iter = 2000, seed = SEED, refresh = 0))
+  ans <- lm(mpg ~ wt, data = dat, weights = w)
+  expect_equal(coef(fit), coef(ans), tolerance = 0.05)
+  # weighted residual SD, approximately the posterior median under flat priors
+  expect_equal(sigma(fit), sqrt(sum(dat$w * resid(ans)^2) / (sum(dat$w) - 2)), 
+               tolerance = 0.1)
+})
+
 test_that("prior_aux argument is detected properly", {
   SW(fit <- stan_glm(mpg ~ wt, data = mtcars, iter = 10, chains = 1, seed = SEED, 
                   refresh = 0, prior_aux = exponential(5), 
